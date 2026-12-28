@@ -1,47 +1,40 @@
 # descubre-asesino
 
-# Sala de detectives — prototipo
+Sala de detectives: una herramienta web para organizar fichas y pistas sobre escenarios que el usuario carga. El código no contiene páginas, personajes ni casos de libros. El ejemplo de prueba es ficticio y no tiene una solución automática.
 
-Herramienta genérica para organizar fichas y pistas sobre escenarios que tú cargas. No contiene páginas, personajes ni casos de ningún libro. El ejemplo es ficticio y sirve para comprobar el flujo, no tiene una solución calculada.
+## Novedades de esta versión
 
-## 1. Probar sin conexión
-Abre **index.html** en Chrome, Edge o Safari desde un computador. No necesitas instalar nada.
-- Prueba el ejemplo ficticio o selecciona «Preparar nuevo caso».
-- Introduce el nombre y las dimensiones de la cuadrícula. Para una cuadrícula de 9 × 9, usa 9 y 9.
-- Carga la foto del tablero: pulsa sus cuatro esquinas en orden (superior izquierda, superior derecha, inferior derecha, inferior izquierda) y aplica el recorte. La perspectiva se corrige; una página doblada puede seguir desalineada. Si la foto está muy curvada, toma otra desde arriba con el libro abierto y plano.
-- Carga la foto de los personajes. Arrastra un rectángulo sobre un retrato, escribe su nombre y su pista, y añade la ficha. Puedes repetir sin volver a cargar la foto. También hay fichas sin imagen.
-- Pulsa «Listo para jugar». Elige un modo y «Jugar en este dispositivo». Las casillas se seleccionan con clic/toque; también se admite arrastrar fichas con ratón. Seleccionar una casilla ocupada reemplaza su ficha. Se puede retirar una ficha o deshacer movimientos locales.
-- Exporta el caso con «Guardar caso» para tener una copia JSON privada. Solo la preparación del caso se conserva automáticamente en el navegador; no se guarda el progreso local de la partida al salir.
+- Ajuste de cuatro esquinas arrastrables, zoom y modo para desplazar la foto en móvil.
+- Recorte en perspectiva que conserva la proporción aproximada del escenario, dimensiones independientes para filas y columnas, previsualización, líneas horizontales y verticales ajustables y casillas bloqueadas. Las fichas se ajustan a los nuevos límites.
+- Código aleatorio de ocho caracteres (se conserva al jugar nuevas investigaciones dentro de la misma sala).
+- Cronómetro sincronizado en competitivo: el anfitrión inicia, puede detener y elige el ganador manualmente. Se registra un punto por investigación competitiva, una sola vez.
+- Clasificación acumulada por el identificador anónimo del participante.
+- El anfitrión puede preparar y publicar una investigación nueva sin crear otra sala. Se puede cambiar entre cooperativo y competitivo al preparar la siguiente investigación.
 
-En modo local no hay sincronización entre distintos equipos ni clasificación. Las dos modalidades ofrecen el mismo tablero local para pruebas.
+## Importante: actualizar reglas de Firebase
+En Firebase Console → Realtime Database → Rules, reemplaza las reglas de la versión anterior por el contenido de **database.rules.json** y pulsa Publish. No habilites el acceso público general. Si las reglas aún no se han actualizado, se conserva un modo anterior de compatibilidad cuando la base rechaza el código corto, pero no incluye las novedades del multijugador. Una vez publicadas las reglas, crea una sala nueva.
 
-## 2. Publicar en GitHub Pages
-1. Crea un repositorio público nuevo en GitHub (por ejemplo, sala-detectives).
-2. Sube **index.html**, **firebase-config.js** y, si quieres, este LEEME. No subas archivos JSON de casos ni las fotografías de ningún libro a un repositorio público.
-3. En Settings → Pages, selecciona Deploy from a branch, rama main, carpeta /(root), y guarda.
-4. GitHub mostrará la dirección https://TU-USUARIO.github.io/sala-detectives/ cuando termine el despliegue.
+## Preparar un caso
+1. Abre la página y elige Preparar nuevo caso.
+2. Introduce número de filas y columnas. En las cuadrículas irregulares cuenta también las celdas exteriores vacías.
+3. Carga una foto, marca las cuatro esquinas en orden y arrástralas para ajustar. Amplía con + y −; en celular alterna Desplazar foto / Marcar esquinas.
+4. Endereza y recorta. Selecciona una guía vertical u horizontal por su número y desplaza la barra hasta que coincida con la imagen. Usa zoom de vista previa si hace falta. Cambia a Bloquear casillas y toca los espacios inválidos.
+5. Añade fichas con nombre y pista; se pueden recortar retratos de una sola foto.
+6. Pulsa Listo para jugar. Puedes exportar/importar casos como archivos JSON privados. Las fotos y los archivos de casos no deben subirse a un repositorio público sin autorización.
 
-Documentación: https://docs.github.com/es/pages/getting-started-with-github-pages/quickstart
+## Jugar con amigos
+1. Elige cooperativo o competitivo y crea una sala online.
+2. Copia el enlace o comparte únicamente con tus amigos autorizados el código de ocho caracteres.
+3. En competitivo, espera a que todos hayan entrado y pulsa Iniciar partida. El cronómetro usa las marcas de tiempo de Firebase.
+4. Los jugadores colocan fichas y registran sus hipótesis. El anfitrión decide quién acertó, selecciona al ganador y confirma. La aplicación no conoce la solución del libro.
+5. Para la siguiente investigación, selecciona el modo y pulsa Preparar siguiente investigación; introduce el nuevo caso o impórtalo desde Inicio y luego vuelve al editor. Publica la investigación y utiliza el mismo código. En cooperativo, detén el reloj antes de preparar la siguiente.
+6. Si quieres conservar el código y los puntos para otro día, todos pueden pulsar Salir y volver a unirse al mismo código. El anfitrión debe volver desde el mismo navegador/perfil para conservar su identidad. Borrar datos del navegador puede cambiar la identidad y perder el acceso de anfitrión. El botón Eliminar sala y puntos elimina la sala y su historial. El código es un secreto de invitación, no debe publicarse; no existe un listado público de salas.
 
-## 3. Habilitar partidas online (opcional)
-Mantén el proyecto en el plan gratuito Spark, no habilites facturación ni pongas claves de servicio privadas en el repositorio.
+## Configuración del proyecto
+- GitHub Pages: Settings → Pages → Deploy from a branch → main → /(root).
+- firebase-config.js incluye la configuración pública web del proyecto Firebase.
+- Habilita Authentication → Anónimo y Realtime Database; aplica las reglas incluidas. No subas credenciales privadas.
+- Mantén el plan Spark gratuito. Las imágenes se almacenan en las salas de Firebase hasta que se borren. Solo comparte material autorizado.
 
-1. Abre https://console.firebase.google.com/ y crea un proyecto.
-2. Registra una aplicación web en la configuración del proyecto. Obtén su objeto de configuración web.
-3. En Authentication → Sign-in method, habilita el proveedor Anónimo. Añade TU-USUARIO.github.io a la lista de dominios autorizados si es necesario.
-4. En Realtime Database, crea la base de datos en modo bloqueado. En la pestaña Rules, pega y publica el contenido de **database.rules.json**. Nunca abras globalmente la lectura/escritura.
-5. Copia el objeto de configuración de tu propia aplicación web en **firebase-config.js**, reemplazando null. Incluye databaseURL tal como aparece en tu proyecto. Ejemplo conceptual:
-   `window.FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", databaseURL: "https://..." , appId: "..." };`
-6. Publica la versión actualizada del archivo.
-
-El código de invitación de 24 caracteres es el secreto de acceso. No se pueden listar todas las salas desde el cliente. Comparte el código únicamente con amigos autorizados y borra la sala al terminar con «Cerrar sala». Las reglas permiten que los miembros tengan un tablero compartido o un tablero privado por usuario autenticado anónimamente. Los datos de una sala (incluidas las imágenes) están en Firebase mientras exista. Evita compartir material sin autorización. La sala no caduca automáticamente.
-
-Cuando Firebase esté conectado:
-- Cooperativo: todos los miembros ven y modifican un tablero.
-- Competitivo: cada participante tiene su propio tablero; se comparte un estado de progreso, no la ubicación de sus fichas ni su hipótesis.
-- Ambos permiten registrar hipótesis. No hay comprobación automática, cronómetro ni ganador certificado. Comprueben el resultado por su cuenta o con el anfitrión.
-
-Documentación oficial: https://firebase.google.com/docs/auth/web/anonymous-auth y https://firebase.google.com/docs/database/security
-
-## Estado de esta versión
-Prototipo con el código de colocación y comunicaciones preparado. No se ha publicado ni está vinculado a un proyecto Firebase real. La sintaxis JS y lógica básica de colocación se han comprobado, pero las interacciones en navegador y las reglas de seguridad/sincronización requieren una prueba integral con dos dispositivos antes de utilizar la sala online. En el plan gratuito existen límites de consumo.
+## Validación y límites
+Las reglas necesitan publicarse en Firebase Console. Los movimientos, límites de cuadrícula, formato de códigos, temporizador y ranking se han comprobado con pruebas de lógica local. La comprobación automática de soluciones no está implementada; el anfitrión decide el ganador. La validación integral en dos dispositivos y la prueba de las nuevas reglas requieren Firebase actualizado. El editor permite modificar líneas rectas, pero no puede compensar perfectamente una página muy curvada.

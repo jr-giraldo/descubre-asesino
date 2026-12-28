@@ -6,25 +6,46 @@
       "$code": {
         ".write": "auth != null && data.child('meta/owner').val() == auth.uid && !newData.exists()",
         "meta": {
-          ".read": "auth != null && $code.matches(/^[a-f0-9]{24}$/)",
-          ".write": "auth != null && $code.matches(/^[a-f0-9]{24}$/) && !data.exists() && newData.child('owner').val() === auth.uid",
-          ".validate": "newData.hasChildren(['owner','mode','case','created']) && (newData.child('mode').val() === 'coop' || newData.child('mode').val() === 'competitive') && newData.child('created').isNumber()"
+          ".read": "auth != null && ($code.matches(/^[a-z2-9]{8}$/) || $code.matches(/^[a-f0-9]{24}$/))",
+          ".write": "auth != null && ($code.matches(/^[a-z2-9]{8}$/) || $code.matches(/^[a-f0-9]{24}$/)) && newData.exists() && ((!data.exists() && newData.child('owner').val() == auth.uid) || (data.child('owner').val() == auth.uid && newData.child('owner').val() == auth.uid))",
+          ".validate": "newData.hasChildren(['owner','mode','case','created']) && newData.child('owner').isString() && (newData.child('mode').val() == 'coop' || newData.child('mode').val() == 'competitive') && newData.child('created').isNumber() && (!newData.child('roundId').exists() || (newData.child('roundId').isString() && newData.child('roundId').val().matches(/^[a-f0-9]{24}$/) && newData.child('roundNumber').isNumber() && newData.child('roundNumber').val() >= 1 && newData.child('startedAt').isNumber() && newData.child('endedAt').isNumber()))"
         },
         "players": {
           ".read": "auth != null && data.child(auth.uid).exists()",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta').exists()",
-            ".validate": "newData.hasChildren(['name','placed','submitted']) && newData.child('name').isString() && newData.child('name').val().length <= 35 && newData.child('placed').isNumber() && newData.child('placed').val() >= 0 && newData.child('placed').val() <= 100 && newData.child('submitted').isBoolean()"
+            ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($code).child('meta').exists()",
+            ".validate": "newData.hasChildren(['name','placed','submitted']) && newData.child('name').isString() && newData.child('name').val().length <= 35 && newData.child('placed').isNumber() && newData.child('placed').val() >= 0 && newData.child('placed').val() <= 100 && newData.child('submitted').isBoolean() && (!newData.child('roundId').exists() || newData.child('roundId').isString()) && (!newData.child('submittedAt').exists() || newData.child('submittedAt').isNumber())"
+          }
+        },
+        "rounds": {
+          "$round": {
+            "shared": {
+              ".read": "auth != null && root.child('rooms').child($code).child('meta/roundId').val() == $round && root.child('rooms').child($code).child('meta/mode').val() == 'coop' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+              ".write": "auth != null && root.child('rooms').child($code).child('meta/roundId').val() == $round && root.child('rooms').child($code).child('meta/mode').val() == 'coop' && root.child('rooms').child($code).child('meta/endedAt').val() == 0 && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
+            },
+            "boards": {
+              "$uid": {
+                ".read": "auth != null && auth.uid == $uid && root.child('rooms').child($code).child('meta/roundId').val() == $round && root.child('rooms').child($code).child('meta/mode').val() == 'competitive' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+                ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($code).child('meta/roundId').val() == $round && root.child('rooms').child($code).child('meta/mode').val() == 'competitive' && root.child('rooms').child($code).child('meta/startedAt').val() > 0 && root.child('rooms').child($code).child('meta/endedAt').val() == 0 && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
+              }
+            }
+          }
+        },
+        "results": {
+          ".read": "auth != null && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+          "$round": {
+            ".write": "auth != null && auth.uid == root.child('rooms').child($code).child('meta/owner').val() && root.child('rooms').child($code).child('meta/roundId').val() == $round && root.child('rooms').child($code).child('meta/mode').val() == 'competitive' && root.child('rooms').child($code).child('meta/startedAt').val() > 0 && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['winner','name','points','roundNumber','time']) && newData.child('winner').isString() && root.child('rooms').child($code).child('players').child(newData.child('winner').val()).exists() && newData.child('name').isString() && newData.child('name').val().length <= 35 && newData.child('points').val() == 1 && newData.child('roundNumber').isNumber() && newData.child('time').isNumber()"
           }
         },
         "shared": {
-          ".read": "auth != null && root.child('rooms').child($code).child('meta/mode').val() === 'coop' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
-          ".write": "auth != null && root.child('rooms').child($code).child('meta/mode').val() === 'coop' && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
+          ".read": "auth != null && !root.child('rooms').child($code).child('meta/roundId').exists() && root.child('rooms').child($code).child('meta/mode').val() == 'coop' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+          ".write": "auth != null && !root.child('rooms').child($code).child('meta/roundId').exists() && root.child('rooms').child($code).child('meta/mode').val() == 'coop' && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
         },
         "boards": {
           "$uid": {
-            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta/mode').val() === 'competitive' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
-            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta/mode').val() === 'competitive' && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
+            ".read": "auth != null && auth.uid == $uid && !root.child('rooms').child($code).child('meta/roundId').exists() && root.child('rooms').child($code).child('meta/mode').val() == 'competitive' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+            ".write": "auth != null && auth.uid == $uid && !root.child('rooms').child($code).child('meta/roundId').exists() && root.child('rooms').child($code).child('meta/mode').val() == 'competitive' && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
           }
         }
       }
