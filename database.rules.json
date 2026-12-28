@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".write": "auth != null && data.child('meta/owner').val() == auth.uid && !newData.exists()",
+        "meta": {
+          ".read": "auth != null && $code.matches(/^[a-f0-9]{24}$/)",
+          ".write": "auth != null && $code.matches(/^[a-f0-9]{24}$/) && !data.exists() && newData.child('owner').val() === auth.uid",
+          ".validate": "newData.hasChildren(['owner','mode','case','created']) && (newData.child('mode').val() === 'coop' || newData.child('mode').val() === 'competitive') && newData.child('created').isNumber()"
+        },
+        "players": {
+          ".read": "auth != null && data.child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta').exists()",
+            ".validate": "newData.hasChildren(['name','placed','submitted']) && newData.child('name').isString() && newData.child('name').val().length <= 35 && newData.child('placed').isNumber() && newData.child('placed').val() >= 0 && newData.child('placed').val() <= 100 && newData.child('submitted').isBoolean()"
+          }
+        },
+        "shared": {
+          ".read": "auth != null && root.child('rooms').child($code).child('meta/mode').val() === 'coop' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms').child($code).child('meta/mode').val() === 'coop' && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
+        },
+        "boards": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta/mode').val() === 'competitive' && root.child('rooms').child($code).child('players').child(auth.uid).exists()",
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta/mode').val() === 'competitive' && root.child('rooms').child($code).child('players').child(auth.uid).exists()"
+          }
+        }
+      }
+    }
+  }
+}
