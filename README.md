@@ -4,6 +4,11 @@ Sala de detectives: una herramienta web para organizar fichas y pistas sobre esc
 
 ## Novedades de esta versión
 
+- Lectura automática de fichas con OCR en español, mediante Tesseract.js 7.0.0 en el navegador. Selecciona el retrato, nombre y pista de una ficha completa; se propone un recorte del retrato y se rellenan los campos de texto. Revisa los datos, especialmente nombres manuscritos o fotos inclinadas.
+- «Solo retrato» permite corregir o recortar manualmente la imagen sin modificar el texto. «Solo texto» permite leer únicamente las pistas sin cambiar el retrato. Zoom y modo de desplazamiento para la foto de personajes.
+- La biblioteca y el modelo se descargan desde un CDN al usar OCR por primera vez; las imágenes se procesan localmente, no requieren una API de pago. Si falla la lectura, los campos manuales siguen disponibles.
+
+
 - Ajuste de cuatro esquinas arrastrables, zoom y modo para desplazar la foto en móvil.
 - Recorte en perspectiva que conserva la proporción aproximada del escenario y vista previa con zoom. El tablero ahora es una imagen sin cuadrícula superpuesta: las fichas se pueden colocar y arrastrar a cualquier punto. Sus coordenadas relativas se mantienen al hacer zoom o cambiar de pantalla.
 - Código aleatorio de ocho caracteres (se conserva al jugar nuevas investigaciones dentro de la misma sala).
@@ -18,7 +23,7 @@ En Firebase Console → Realtime Database → Rules, reemplaza las reglas de la 
 1. Abre la página y elige Preparar nuevo caso.
 2. Carga una foto, marca las cuatro esquinas en orden y arrástralas para ajustar. Amplía con + y −; en celular alterna Desplazar foto / Marcar esquinas.
 3. Pulsa Enderezar y recortar o Usar imagen completa. Comprueba el resultado en la vista previa.
-4. Añade fichas con nombre y pista; se pueden recortar retratos de una sola foto.
+4. Carga la foto de personajes y selecciona «Ficha completa». Enmarca un personaje con su retrato, nombre y pista; al soltar, se leerá automáticamente. Revisa y corrige el resultado, luego pulsa «Añadir ficha». Para corregir el retrato o leer solo texto, selecciona el modo correspondiente. También puedes escribir los datos manualmente.
 5. Pulsa Listo para jugar. Puedes exportar/importar casos como archivos JSON privados. Las fotos y los archivos de casos no deben subirse a un repositorio público sin autorización.
 
 ## Jugar con amigos
